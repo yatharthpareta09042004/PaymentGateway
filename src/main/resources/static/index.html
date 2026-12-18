@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment Gateway Aggregator</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <div>
+                <h1>Payment Gateway Aggregator</h1>
+                <p class="tagline">One unified payment API with smart routing and automatic failover across Razorpay, Stripe, and PayPal.</p>
+            </div>
+            <div class="header-links">
+                <a href="/swagger-ui.html" target="_blank" rel="noopener">Swagger UI</a>
+                <a href="/h2-console" target="_blank" rel="noopener">H2 Console</a>
+            </div>
+        </header>
+
+        <section class="stats-grid" id="statsSection" aria-label="Payment statistics">
+            <div class="card stat-card">
+                <span class="stat-label">Total Transactions</span>
+                <span class="stat-value" id="statTotal">0</span>
+                <span class="stat-sub" id="statBreakdown">0 succeeded &middot; 0 failed</span>
+            </div>
+            <div class="card stat-card">
+                <span class="stat-label">Success Rate</span>
+                <span class="stat-value accent" id="statSuccessRate">0.0%</span>
+                <span class="stat-sub">Across all attempts</span>
+            </div>
+            <div class="card stat-card gateway-stats-card">
+                <span class="stat-label">Successful Payments by Gateway</span>
+                <div class="gateway-pills" id="statPerGateway">
+                    <span class="pill-empty">Loading...</span>
+                </div>
+            </div>
+        </section>
+
+        <section class="card form-card">
+            <div class="card-header">
+                <h2>Process a Payment</h2>
+                <button type="button" id="simulateBtn" class="btn btn-secondary">
+                    <span class="spinner hidden" id="simSpinner"></span>
+                    <span id="simBtnText">Simulate 10 payments</span>
+                </button>
+            </div>
+
+            <form id="payForm" novalidate>
+                <div class="form-grid">
+                    <div class="field">
+                        <label for="amount">Amount</label>
+                        <input type="number" id="amount" name="amount" step="0.01" min="0.01" placeholder="500.00" value="500">
+                        <span class="field-error" id="error-amount"></span>
+                    </div>
+
+                    <div class="field">
+                        <label for="currency">Currency</label>
+                        <select id="currency" name="currency">
+                            <option value="INR">INR</option>
+                            <option value="USD">USD</option>
+                            <option value="EUR">EUR</option>
+                        </select>
+                        <span class="field-error" id="error-currency"></span>
+                    </div>
+
+                    <div class="field">
+                        <label for="gateway">Gateway</label>
+                        <select id="gateway" name="gateway">
+                            <option value="">AUTO (Smart Routing)</option>
+                        </select>
+                        <span class="field-error" id="error-gateway"></span>
+                    </div>
+
+                    <div class="field">
+                        <label for="customerEmail">Customer Email</label>
+                        <input type="email" id="customerEmail" name="customerEmail" placeholder="customer@example.com" value="alice@example.com">
+                        <span class="field-error" id="error-customerEmail"></span>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" id="payBtn" class="btn btn-primary">
+                        <span class="spinner hidden" id="paySpinner"></span>
+                        <span id="payBtnText">Pay Now</span>
+                    </button>
+                    <span class="sim-progress hidden" id="simProgress"></span>
+                </div>
+            </form>
+
+            <div id="resultBox" class="result-box hidden" role="status" aria-live="polite"></div>
+        </section>
+
+        <section class="card table-card">
+            <div class="card-header">
+                <h2>Transaction History</h2>
+                <div class="filters">
+                    <label class="filter-label">
+                        <span>Gateway</span>
+                        <select id="filterGateway">
+                            <option value="">All</option>
+                        </select>
+                    </label>
+                    <label class="filter-label">
+                        <span>Status</span>
+                        <select id="filterStatus">
+                            <option value="">All</option>
+                            <option value="SUCCESS">SUCCESS</option>
+                            <option value="FAILED">FAILED</option>
+                        </select>
+                    </label>
+                    <button type="button" id="refreshBtn" class="btn btn-ghost">Refresh</button>
+                </div>
+            </div>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Time</th>
+                            <th>Amount</th>
+                            <th>Currency</th>
+                            <th>Gateway</th>
+                            <th>Status</th>
+                            <th>Transaction ID</th>
+                            <th>Fallback</th>
+                        </tr>
+                    </thead>
+                    <tbody id="txTableBody">
+                        <tr>
+                            <td colspan="8" class="empty-row">No transactions yet. Submit a payment or click &ldquo;Simulate 10 payments&rdquo;.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <footer class="footer">
+            <span>Controller &rarr; Service &rarr; Adapters &rarr; DB</span>
+        </footer>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
